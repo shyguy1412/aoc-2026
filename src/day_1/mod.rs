@@ -1,5 +1,3 @@
-use std::time::{Duration, Instant};
-
 #[derive(Debug, Clone, Copy)]
 struct ID((usize, u16));
 
@@ -23,8 +21,7 @@ impl Ord for ID {
     }
 }
 
-pub(crate) fn solve() -> (usize, Duration) {
-    let start = Instant::now();
+pub(crate) fn solve() -> u64 {
     const INPUT: &str = include_str!("./input.txt");
     let mut id_map = [0_u16; 1000];
     for line in INPUT.lines() {
@@ -40,10 +37,11 @@ pub(crate) fn solve() -> (usize, Duration) {
         .into_boxed_slice();
     ids.sort();
 
-    let result = ids[ids.len() - 3..ids.len()]
+    let result_1 = ids[ids.len() - 3..ids.len()]
         .iter()
         .fold(1, |p, ID((id, ..))| p * id);
-    let end = Instant::now();
 
-    return (result, end.duration_since(start));
+    let result_2 = ids[0..3].iter().fold(1, |p, ID((id, ..))| p * id);
+
+    return result_2 as u64;
 }

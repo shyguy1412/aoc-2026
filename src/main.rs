@@ -1,14 +1,20 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 mod day_1;
+mod day_2;
 
 fn main() {
-    do_day(1, day_1::solve);
+    // do_day(1, day_1::solve);
+    do_day(2, day_2::solve);
+    do_day(2, day_2::solve_part_2);
 }
 
-fn do_day(day: u8, solve: fn() -> (usize, Duration)) {
-    let (result, duration) = solve();
+fn do_day(day: u8, solve: fn() -> u64) {
+    let start = Instant::now();
+    let result = solve();
+    let duration = Instant::now().duration_since(start);
     let (duration, unit) = format_duration(duration);
+
     println!("Day {day}: {result} in {duration}{unit}");
 }
 
