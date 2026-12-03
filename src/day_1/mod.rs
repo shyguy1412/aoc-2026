@@ -21,7 +21,7 @@ impl Ord for ID {
     }
 }
 
-pub(crate) fn solve() -> u64 {
+fn create_id_count_list() -> Box<[ID]> {
     const INPUT: &str = include_str!("./input.txt");
     let mut id_map = [0_u16; 1000];
     for line in INPUT.lines() {
@@ -36,12 +36,20 @@ pub(crate) fn solve() -> u64 {
         .collect::<Vec<_>>()
         .into_boxed_slice();
     ids.sort();
+    ids
+}
 
-    let result_1 = ids[ids.len() - 3..ids.len()]
+pub(crate) fn solve_part_2() -> u64 {
+    let ids = create_id_count_list();
+    let result = ids[0..3].iter().fold(1, |p, ID((id, ..))| p * id);
+    result as u64
+}
+
+pub(crate) fn solve_part_1() -> u64 {
+    let ids = create_id_count_list();
+    let result = ids[ids.len() - 3..ids.len()]
         .iter()
         .fold(1, |p, ID((id, ..))| p * id);
 
-    let result_2 = ids[0..3].iter().fold(1, |p, ID((id, ..))| p * id);
-
-    return result_2 as u64;
+    result as u64
 }

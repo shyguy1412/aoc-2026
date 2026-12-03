@@ -27,7 +27,7 @@ pub(crate) fn solve_part_2() -> u64 {
     distance
 }
 
-pub(crate) fn solve() -> u64 {
+pub(crate) fn solve_part_1() -> u64 {
     const INPUT: &[u8] = include_bytes!("./input.txt");
     let mut current = 0;
     let mut distance = 0;
