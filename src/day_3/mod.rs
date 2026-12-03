@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
 pub(crate) fn solve_part_2() -> u64 {
+    // const INPUT: &[u8] = include_bytes!("./input.txt");
     const INPUT: &str = include_str!("./input.txt");
     const INPUT_LEN: usize = INPUT.len();
     // Quadratic formula or something, idk.
@@ -9,46 +10,52 @@ pub(crate) fn solve_part_2() -> u64 {
     let mut pairs = HashSet::<(u8, u8, u8, u8)>::new();
 
     let mut boxes = 0;
-    // let mut span_beginnings = [[false; WIDTH]; WIDTH];
+    // let mut span_beginnings = [[false; WIDTH as usize]; WIDTH as usize];
     let mut span_beginnings = HashSet::<(u8, u8)>::new();
+
     for (y, line) in INPUT.lines().enumerate().map(|(a, b)| (a as u8, b)) {
-        for (x, char) in line
+        let row = line
             .as_bytes()
             .iter()
             .enumerate()
-            .map(|(a, b)| (a as u8, b))
-        {
-            if *char == b'#' {
-                // span_beginnings[x][y] = true;
-                span_beginnings.insert((x, y));
-            } else {
+            .map(|(a, b)| (a as u8, *b));
+
+        for (x, char) in row {
+            if char != b'#' {
                 continue;
+                // span_beginnings[x as usize][y as usize] = true;
             }
+
+            span_beginnings.insert((x, y));
 
             let spans = span_beginnings
                 .iter()
                 .filter(|(span_x, span_y)| *span_x < x && *span_y <= y);
-            // .collect::<Vec<_>>();
 
             for (span_x, span_y) in spans {
-                let span_width = x - span_x;
-                let span_height = y - span_y;
-                if span_height + span_width >= WIDTH {
+                let span_width = x.wrapping_sub(*span_x);
+                let span_height = y.wrapping_sub(*span_y);
+                if span_height.wrapping_add(span_width) >= WIDTH {
                     continue;
                 }
-                // println!(
-                //     "SPAN DETECTED: FROM ({}, {}) TO ({}, {}) WITH W={} H={}",
-                //     span_x, span_y, x, y, span_width, span_height
-                // );
+
                 pairs.insert((*span_x, *span_y, span_width, span_height));
 
-                let box_x = span_x + span_height;
+                let box_x = span_x.wrapping_add(span_height);
                 let box_y = span_y.wrapping_sub(span_width);
                 if box_x > WIDTH || box_y > WIDTH {
                     continue;
                 }
 
-                boxes += pairs.contains(&(box_x, box_y, span_width, span_height)) as u64;
+                let bounds = &(box_x, box_y, span_width, span_height);
+                let is_box = pairs.contains(bounds);
+
+                // if !is_box {
+                //     continue;
+                // }
+
+                boxes += is_box as u64;
+                // pairs.remove(bounds);
             }
         }
     }
@@ -83,7 +90,7 @@ pub(crate) fn solve_part_1() -> u64 {
             for (span_x, ..) in spans {
                 let span_width = x - span_x;
                 // pairs[span_x][y][span_width] = true;
-                pairs.insert((span_x as u8, x as u8, span_width as u8));
+                pairs.insert((span_x as u8, y as u8, span_width as u8));
                 if span_width > y {
                     continue;
                 }
